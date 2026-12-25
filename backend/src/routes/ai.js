@@ -4,19 +4,24 @@ const router = express.Router();
 // Kamusi ya maneno ya live shopping (Kiswahili <-> English)
 const DICT_SW_EN = {
   'bei': 'price', 'nguo': 'clothes', 'viatu': 'shoes', 'bidhaa': 'product',
-  'onyesha': 'show', 'geuza': 'turn', 'nyuma': 'back', 'ukubwa': 'size',
+  'onyesha': 'show', 'nionyeshe': 'show me', 'unionyeshe': 'show me',
+  'geuza': 'turn', 'nyuma': 'back', 'ukubwa': 'size', 'ubora': 'quality',
   'stock': 'stock', 'ipo': 'is it available', 'patikana': 'available',
   'nitalipa': 'i will pay', 'vipi': 'how', 'ngapi': 'how much',
   'wapi': 'where', 'lini': 'when', 'asante': 'thank you', 'tafadhali': 'please',
   'nataka': 'i want', 'ninahitaji': 'i need', 'nitapata': 'will i get',
+  'niambie': 'tell me', 'niletee': 'bring me', 'naweza': 'can i',
   'je': '', 'na': 'and', 'kwa': 'for', 'ya': 'of', 'za': 'of', 'wa': 'of',
   'hii': 'this', 'hiyo': 'that', 'hizo': 'those', 'hizi': 'these',
   'nzuri': 'good', 'bora': 'best', 'rahisi': 'cheap', 'ghali': 'expensive',
-  'red': 'nyekundu', 'blue': 'bluu', 'black': 'nyeusi', 'white': 'nyeupe',
+  'nyekundu': 'red', 'bluu': 'blue', 'nyeusi': 'black', 'nyeupe': 'white',
   'kijani': 'green', 'njano': 'yellow', 'rangi': 'color', 'pesa': 'money',
-  'malipo': 'payment', 'usafirishaji': 'shipping', 'delivery': 'delivery',
-  'duka': 'shop', 'muuzaji': 'seller', 'mteja': 'customer', 'oda': 'order',
-  'agiza': 'order', 'nunua': 'buy', 'uza': 'sell', 'live': 'live',
+  'malipo': 'payment', 'usafirishaji': 'shipping', 'usafiri': 'delivery',
+  'duka': 'shop', 'maduka': 'shops', 'muuzaji': 'seller', 'mteja': 'customer',
+  'oda': 'order', 'agiza': 'order', 'nunua': 'buy', 'uza': 'sell', 'live': 'live',
+  'sasa': 'now', 'leo': 'today', 'kesho': 'tomorrow', 'saa': 'time',
+  'asubuhi': 'morning', 'jioni': 'evening', 'usiku': 'night',
+  'bei ya': 'price of', 'gani': 'which', 'kiasi': 'amount', 'kiasi gani': 'how much',
 };
 
 function fallbackTranslate(text, from, to) {
