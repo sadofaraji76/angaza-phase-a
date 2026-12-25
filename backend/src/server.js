@@ -14,7 +14,7 @@ app.use(express.json({ limit: '10mb' }));
 app.set('io', io);
 
 app.get('/health', (req, res) => {
-  res.json({ status: 'ok', service: 'angaza-api', phase: 'A' });
+  res.json({ status: 'ok', service: 'angaza-api', phase: 'A-B-C' });
 });
 
 app.use('/api/liveproof', require('./routes/liveproof'));
@@ -23,9 +23,9 @@ app.use('/api/replay', require('./routes/replay'));
 app.use('/api/inventory', require('./routes/inventory'));
 app.use('/api/trust', require('./routes/trust'));
 app.use('/api/ai', require('./routes/ai'));
+app.use('/api/phase-c', require('./routes/phaseC'));
 
 io.on('connection', (socket) => {
-  console.log('🔌 Client connected:', socket.id);
   socket.on('join_live', (liveId) => socket.join(liveId));
   socket.on('disconnect', () => {});
 });

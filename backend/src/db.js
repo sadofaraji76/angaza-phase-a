@@ -39,9 +39,40 @@ async function initDb() {
       price_at_time REAL, video_url TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    -- PHASE C TABLES --
+    CREATE TABLE IF NOT EXISTS cross_border_shipping (
+      id TEXT PRIMARY KEY,
+      product_id TEXT NOT NULL,
+      origin_country TEXT DEFAULT 'CN',
+      destination_country TEXT DEFAULT 'TZ',
+      moq INTEGER DEFAULT 1,
+      price_cny REAL,
+      exchange_rate REAL DEFAULT 370,
+      shipping_estimate_tzs REAL,
+      assumptions TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS global_rooms (
+      id TEXT PRIMARY KEY,
+      live_id TEXT NOT NULL,
+      title TEXT,
+      host_seller_id TEXT,
+      participants TEXT DEFAULT '[]',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS co_sellers (
+      id TEXT PRIMARY KEY,
+      seller_id TEXT NOT NULL,
+      creator_name TEXT NOT NULL,
+      commission_rate REAL DEFAULT 10,
+      total_sales REAL DEFAULT 0,
+      products_referred TEXT DEFAULT '[]',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
   `);
   saveDb();
-  console.log('✅ Database initialized:', dbPath);
+  console.log('✅ Database initialized with Phase C tables:', dbPath);
 }
 
 function saveDb() {
