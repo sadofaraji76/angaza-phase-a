@@ -14,7 +14,7 @@ const QUALITY_LABELS = {
   audio: 'Audio-Only (Lite)',
 };
 
-export default function LivePlayer({ product }) {
+export default function LivePlayer({ product, trust }) {
   const [quality, setQuality] = useState('standard');
   const [liteMode, setLiteMode] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -25,7 +25,14 @@ export default function LivePlayer({ product }) {
   return (
     <div style={{ border: '2px solid #1a7f37', borderRadius: 12, padding: 15, background: '#f0fdf4', marginBottom: 20 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
-        <h2 style={{ margin: 0 }}>🔴 LIVE — Duka la Demo</h2>
+        <div>
+          <h2 style={{ margin: 0, display: 'inline' }}>🔴 LIVE — Duka la Demo </h2>
+          {trust?.verified && (
+            <span style={{ background: '#1a7f37', color: '#fff', fontSize: 12, padding: '3px 8px', borderRadius: 12, marginLeft: 8 }}>
+              ✅ Verified Seller ({trust.trust_score}/100)
+            </span>
+          )}
+        </div>
         <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 'bold', color: '#1a7f37' }}>
           <input
             type="checkbox"

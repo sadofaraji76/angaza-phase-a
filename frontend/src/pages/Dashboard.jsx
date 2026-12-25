@@ -112,7 +112,7 @@ export default function Dashboard() {
       <h1>ANGAZA — Phase A Dashboard</h1>
       {error && <p style={{ color: 'red' }}>❌ Error: {error}</p>}
 
-      {stock && <LivePlayer product={stock} />}
+      {stock && <LivePlayer product={stock} trust={trust} />}
 
       {health && (
         <div style={{ background: '#e8f5e9', padding: 10, borderRadius: 8 }}>
