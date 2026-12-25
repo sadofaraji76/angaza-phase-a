@@ -27,22 +27,25 @@ const DICT_SW_EN = {
 
 // Kamusi ya Kiswahili <-> Kichina (basic)
 const DICT_SW_ZH = {
+  'nioneshe': '给我看', 'nionyeshe': '给我看', 'unionyeshe': '给我看',
+  'onyesha': '展示', 'nionesha': '给我看', 'nitumie': '发给我',
+  'niambie': '告诉我', 'niletee': '拿给我', 'nataka': '我要',
+  'ninahitaji': '我需要', 'naweza': '我可以', 'nunua': '买', 'agiza': '订购',
   'bei': '价格', 'nguo': '衣服', 'viatu': '鞋子', 'bidhaa': '商品',
-  'onyesha': '展示', 'nionyeshe': '给我看', 'unionyeshe': '给我看',
   'geuza': '翻转', 'nyuma': '后面', 'ukubwa': '尺寸', 'ubora': '质量',
   'stock': '库存', 'ipo': '有货吗', 'patikana': '可买到',
   'vipi': '怎样', 'ngapi': '多少', 'wapi': '哪里', 'lini': '什么时候',
-  'asante': '谢谢', 'tafadhali': '请', 'nataka': '我要', 'ninahitaji': '我需要',
-  'niambie': '告诉我', 'niletee': '拿给我', 'naweza': '我可以',
-  'hii': '这个', 'hiyo': '那个', 'hizo': '那些', 'hizi': '这些',
-  'nzuri': '好', 'bora': '最好', 'rahisi': '便宜', 'ghali': '贵',
-  'nyekundu': '红色', 'bluu': '蓝色', 'nyeusi': '黑色', 'nyeupe': '白色',
-  'kijani': '绿色', 'njano': '黄色', 'rangi': '颜色', 'pesa': '钱',
-  'malipo': '付款', 'usafirishaji': '运输', 'duka': '商店', 'muuzaji': '卖家',
-  'mteja': '买家', 'oda': '订单', 'agiza': '订购', 'nunua': '买', 'uza': '卖',
-  'sasa': '现在', 'leo': '今天', 'kesho': '明天', 'gani': '哪个',
-  'kiasi': '数量', 'picha': '图片', 'video': '视频',
+  'asante': '谢谢', 'tafadhali': '请', 'hii': '这个', 'hiyo': '那个',
+  'hizo': '那些', 'hizi': '这些', 'nzuri': '好', 'bora': '最好',
+  'rahisi': '便宜', 'ghali': '贵', 'nyekundu': '红色', 'bluu': '蓝色',
+  'nyeusi': '黑色', 'nyeupe': '白色', 'kijani': '绿色', 'njano': '黄色',
+  'rangi': '颜色', 'pesa': '钱', 'malipo': '付款', 'usafirishaji': '运输',
+  'duka': '商店', 'muuzaji': '卖家', 'mteja': '买家', 'oda': '订单',
+  'uza': '卖', 'sasa': '现在', 'leo': '今天', 'kesho': '明天',
+  'gani': '哪个', 'kiasi': '数量', 'picha': '图片', 'video': '视频',
+  'sauti': '声音', 'mtandao': '网络', 'live': '直播',
 };
+
 
 const DICT_EN_ZH = {
   'price': '价格', 'show': '展示', 'show me': '给我看', 'product': '商品',
