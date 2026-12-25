@@ -35,4 +35,14 @@ export const api = {
     translate: (data) => client.post('/api/ai/translate', data).then(r => r.data),
     sellerInsights: (data) => client.post('/api/ai/seller-insights', data).then(r => r.data),
   },
+  phaseC: {
+    crossBorderQuote: (data) => client.post('/api/phase-c/cross-border/quote', data).then(r => r.data),
+    getQuotes: (productId) => client.get(`/api/phase-c/cross-border/${productId}`).then(r => r.data),
+    createRoom: (data) => client.post('/api/phase-c/rooms', data).then(r => r.data),
+    getRoom: (liveId) => client.get(`/api/phase-c/rooms/${liveId}`).then(r => r.data),
+    joinRoom: (roomId, data) => client.post(`/api/phase-c/rooms/${roomId}/join`, data).then(r => r.data),
+    addCoSeller: (data) => client.post('/api/phase-c/co-seller', data).then(r => r.data),
+    getCoSellers: (sellerId) => client.get(`/api/phase-c/co-seller/${sellerId}`).then(r => r.data),
+    recordCoSellerSale: (id, data) => client.post(`/api/phase-c/co-seller/${id}/sale`, data).then(r => r.data),
+  },
 };

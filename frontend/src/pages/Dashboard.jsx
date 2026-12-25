@@ -4,6 +4,8 @@ import { socket } from '../api/socket';
 import LivePlayer from '../components/LivePlayer';
 import AICoHost from '../components/AICoHost';
 import ChatTranslation from '../components/ChatTranslation';
+import PhaseC from '../components/PhaseC';
+import PhaseC from '../components/PhaseC';
 
 const SELLER_ID = 'seller-demo-001';
 const PRODUCT_ID = 'product-demo-001';
@@ -82,6 +84,8 @@ export default function Dashboard() {
       {stock && <LivePlayer product={stock} trust={trust} />}
       {stock && <AICoHost product={stock} />}
       <ChatTranslation />
+      <PhaseC />
+      <PhaseC />
 
       {health && (
         <div style={{ background: '#e8f5e9', padding: 10, borderRadius: 8, marginTop: 20 }}>
