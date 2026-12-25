@@ -22,6 +22,7 @@ app.use('/api/ask-to-see', require('./routes/askToSee'));
 app.use('/api/replay', require('./routes/replay'));
 app.use('/api/inventory', require('./routes/inventory'));
 app.use('/api/trust', require('./routes/trust'));
+app.use('/api/ai', require('./routes/ai'));
 
 io.on('connection', (socket) => {
   console.log('🔌 Client connected:', socket.id);
