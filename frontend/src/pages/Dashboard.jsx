@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { api } from '../api/client';
 import { socket } from '../api/socket';
 import LivePlayer from '../components/LivePlayer';
+import AICoHost from '../components/AICoHost';
+import ChatTranslation from '../components/ChatTranslation';
 
 const SELLER_ID = 'seller-demo-001';
 const PRODUCT_ID = 'product-demo-001';
@@ -18,55 +20,35 @@ export default function Dashboard() {
   const [error, setError] = useState(null);
 
   const loadAll = async () => {
-    try {
-      setError(null);
-      const [h, t, r, c, lp, s] = await Promise.all([
-        api.health(),
-        api.trust.get(SELLER_ID),
-        api.askToSee.getByLive(LIVE_ID),
-        api.replay.getByLive(LIVE_ID),
-        api.liveproof.get(PRODUCT_ID),
-        api.inventory.get(PRODUCT_ID),
-      ]);
-      setHealth(h);
-      setTrust(t);
-      setRequests(r.requests);
-      setChapters(c.chapters);
-      setLiveproofs(lp.evidence);
-      setStock(s);
-    } catch (e) {
-      setError(e.message);
-    }
+    setError(null);
+    const results = await Promise.allSettled([
+      api.health(),
+      api.trust.get(SELLER_ID),
+      api.askToSee.getByLive(LIVE_ID),
+      api.replay.getByLive(LIVE_ID),
+      api.liveproof.get(PRODUCT_ID),
+      api.inventory.get(PRODUCT_ID),
+    ]);
+    const [h, t, r, c, lp, s] = results;
+    if (h.status === 'fulfilled') setHealth(h.value);
+    if (t.status === 'fulfilled') setTrust(t.value);
+    if (r.status === 'fulfilled') setRequests(r.value.requests || []);
+    if (c.status === 'fulfilled') setChapters(c.value.chapters || []);
+    if (lp.status === 'fulfilled') setLiveproofs(lp.value.evidence || []);
+    if (s.status === 'fulfilled') setStock(s.value);
+    const failed = results.find((x) => x.status === 'rejected');
+    if (failed) setError(failed.reason?.message || 'Some API calls failed');
   };
 
   useEffect(() => {
     loadAll();
-
     socket.emit('join_live', LIVE_ID);
 
-    socket.on('ask_to_see:new', (row) => {
-      setRequests((prev) => [row, ...prev.filter((x) => x.id !== row.id)]);
-    });
-
-    socket.on('ask_to_see:voted', (row) => {
-      setRequests((prev) => prev.map((x) => (x.id === row.id ? row : x)));
-    });
-
-    socket.on('inventory:updated', (row) => {
-      if (row.id === PRODUCT_ID) setStock(row);
-    });
-
-    socket.on('liveproof:requested', (row) => {
-      if (row.product_id === PRODUCT_ID) {
-        setLiveproofs((prev) => [row, ...prev.filter((x) => x.id !== row.id)]);
-      }
-    });
-
-    socket.on('liveproof:verified', (row) => {
-      if (row.product_id === PRODUCT_ID) {
-        setLiveproofs((prev) => prev.map((x) => (x.id === row.id ? row : x)));
-      }
-    });
+    socket.on('ask_to_see:new', (row) => setRequests((prev) => [row, ...prev.filter((x) => x.id !== row.id)]));
+    socket.on('ask_to_see:voted', (row) => setRequests((prev) => prev.map((x) => (x.id === row.id ? row : x))));
+    socket.on('inventory:updated', (row) => { if (row.id === PRODUCT_ID) setStock(row); });
+    socket.on('liveproof:requested', (row) => { if (row.product_id === PRODUCT_ID) setLiveproofs((prev) => [row, ...prev.filter((x) => x.id !== row.id)]); });
+    socket.on('liveproof:verified', (row) => { if (row.product_id === PRODUCT_ID) setLiveproofs((prev) => prev.map((x) => (x.id === row.id ? row : x))); });
 
     return () => {
       socket.off('ask_to_see:new');
@@ -79,43 +61,30 @@ export default function Dashboard() {
 
   const submitAsk = async () => {
     if (!newRequest.trim()) return;
-    await api.askToSee.create({
-      live_id: LIVE_ID,
-      request_text: newRequest,
-      requester_name: 'Mteja',
-    });
+    await api.askToSee.create({ live_id: LIVE_ID, request_text: newRequest, requester_name: 'Mteja' });
     setNewRequest('');
   };
-
-  const voteAsk = async (id) => {
-    await api.askToSee.vote(id);
-  };
-
-  const updateStock = async (status) => {
-    await api.inventory.update(PRODUCT_ID, { stock_status: status });
-  };
-
+  const voteAsk = async (id) => { await api.askToSee.vote(id); };
+  const updateStock = async (status) => { await api.inventory.update(PRODUCT_ID, { stock_status: status }); };
   const addChapter = async () => {
     await api.replay.addChapter({
-      live_id: LIVE_ID,
-      product_id: PRODUCT_ID,
-      title: 'Bidhaa Mpya',
+      live_id: LIVE_ID, product_id: PRODUCT_ID, title: 'Bidhaa Mpya',
       start_seconds: Math.floor(Math.random() * 100),
-      end_seconds: Math.floor(Math.random() * 200) + 100,
-      price_at_time: 450000,
+      end_seconds: Math.floor(Math.random() * 200) + 100, price_at_time: 450000,
     });
     loadAll();
   };
 
   return (
     <div style={{ padding: 20, fontFamily: 'system-ui', maxWidth: 900, margin: '0 auto' }}>
-      <h1>ANGAZA — Phase A Dashboard</h1>
+      <h1>ANGAZA — Phase B Dashboard</h1>
       {error && <p style={{ color: 'red' }}>❌ Error: {error}</p>}
-
       {stock && <LivePlayer product={stock} trust={trust} />}
+      {stock && <AICoHost product={stock} />}
+      <ChatTranslation />
 
       {health && (
-        <div style={{ background: '#e8f5e9', padding: 10, borderRadius: 8 }}>
+        <div style={{ background: '#e8f5e9', padding: 10, borderRadius: 8, marginTop: 20 }}>
           ✅ Backend: {health.service} — Phase {health.phase}
         </div>
       )}
@@ -143,12 +112,7 @@ export default function Dashboard() {
       <section style={{ marginTop: 20, padding: 15, border: '1px solid #ccc', borderRadius: 8 }}>
         <h2>Ask-to-See (Live: {LIVE_ID})</h2>
         <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
-          <input
-            value={newRequest}
-            onChange={(e) => setNewRequest(e.target.value)}
-            placeholder="Onyesha bei / Geuza bidhaa..."
-            style={{ flex: 1, padding: 8 }}
-          />
+          <input value={newRequest} onChange={(e) => setNewRequest(e.target.value)} placeholder="Onyesha bei / Geuza bidhaa..." style={{ flex: 1, padding: 8 }} />
           <button onClick={submitAsk} style={{ padding: '8px 16px' }}>Tuma</button>
         </div>
         {requests.length === 0 && <p>Hakuna maombi bado.</p>}
@@ -168,9 +132,7 @@ export default function Dashboard() {
         {chapters.length === 0 && <p>Hakuna chapters bado.</p>}
         <ul>
           {chapters.map((c) => (
-            <li key={c.id}>
-              <strong>{c.title}</strong> — {c.start_seconds}s hadi {c.end_seconds}s (TSh {c.price_at_time})
-            </li>
+            <li key={c.id}><strong>{c.title}</strong> — {c.start_seconds}s hadi {c.end_seconds}s (TSh {c.price_at_time})</li>
           ))}
         </ul>
       </section>
@@ -180,9 +142,7 @@ export default function Dashboard() {
         {liveproofs.length === 0 && <p>Hakuna ushahidi bado.</p>}
         <ul>
           {liveproofs.map((lp) => (
-            <li key={lp.id}>
-              <strong>{lp.evidence_type}</strong> — {lp.verified ? '✅ Verified' : '⏳ Pending'} ({lp.timestamp})
-            </li>
+            <li key={lp.id}><strong>{lp.evidence_type}</strong> — {lp.verified ? '✅ Verified' : '⏳ Pending'} ({lp.timestamp})</li>
           ))}
         </ul>
       </section>

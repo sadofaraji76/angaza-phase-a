@@ -4,7 +4,7 @@ const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3001';
 
 const client = axios.create({
   baseURL: API_BASE,
-  timeout: 10000,
+  timeout: 60000,
 });
 
 export const api = {
@@ -29,5 +29,10 @@ export const api = {
   },
   trust: {
     get: (sellerId) => client.get(`/api/trust/${sellerId}`).then(r => r.data),
+  },
+  ai: {
+    coHost: (data) => client.post('/api/ai/co-host', data).then(r => r.data),
+    translate: (data) => client.post('/api/ai/translate', data).then(r => r.data),
+    sellerInsights: (data) => client.post('/api/ai/seller-insights', data).then(r => r.data),
   },
 };
