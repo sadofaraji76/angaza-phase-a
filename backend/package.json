@@ -1,0 +1,25 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node src/server.js"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "@mmmbuto/better-sqlite3-termux": "^12.8.0-termux.1",
+    "better-sqlite3": "npm:@mmmbuto/better-sqlite3-termux@^12.8.0-termux.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "socket.io": "^4.8.4",
+    "uuid": "^14.0.3"
+  },
+  "allowScripts": {
+    "@mmmbuto/better-sqlite3-termux@12.8.0-termux.1": true,
+    "@mmmbuto/better-sqlite3-termux@12.8.0-termux.0": true
+  }
+}
