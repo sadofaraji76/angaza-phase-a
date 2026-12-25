@@ -25,9 +25,7 @@ app.use('/api/trust', require('./routes/trust'));
 
 io.on('connection', (socket) => {
   console.log('🔌 Client connected:', socket.id);
-  socket.on('join_live', (liveId) => {
-    socket.join(liveId);
-  });
+  socket.on('join_live', (liveId) => socket.join(liveId));
   socket.on('disconnect', () => {});
 });
 

@@ -7,8 +7,7 @@ router.post('/', (req, res) => {
   const { live_id, product_id, requester_name, request_text } = req.body;
   if (!live_id || !request_text) return res.status(400).json({ error: 'live_id, request_text required' });
   const id = uuidv4();
-  run('INSERT INTO ask_to_see (id, live_id, product_id, requester_name, request_text) VALUES (?, ?, ?, ?, ?)',
-    [id, live_id, product_id || null, requester_name || 'anonymous', request_text]);
+  run('INSERT INTO ask_to_see (id, live_id, product_id, requester_name, request_text) VALUES (?, ?, ?, ?, ?)', [id, live_id, product_id || null, requester_name || 'anonymous', request_text]);
   const rows = query('SELECT * FROM ask_to_see WHERE id = ?', [id]);
   req.app.get('io').to(live_id).emit('ask_to_see:new', rows[0]);
   res.json({ id, status: 'pending' });

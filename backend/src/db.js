@@ -8,9 +8,7 @@ let db = null;
 async function initDb() {
   const SQL = await initSqlJs();
   let data = null;
-  if (fs.existsSync(dbPath)) {
-    data = fs.readFileSync(dbPath);
-  }
+  if (fs.existsSync(dbPath)) data = fs.readFileSync(dbPath);
   db = new SQL.Database(data);
   db.run(`
     CREATE TABLE IF NOT EXISTS sellers (
@@ -48,8 +46,7 @@ async function initDb() {
 
 function saveDb() {
   if (!db) return;
-  const data = db.export();
-  fs.writeFileSync(dbPath, Buffer.from(data));
+  fs.writeFileSync(dbPath, Buffer.from(db.export()));
 }
 
 function query(sql, params = []) {
