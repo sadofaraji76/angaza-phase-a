@@ -2,19 +2,15 @@ const express = require('express');
 const http = require('http');
 const cors = require('cors');
 const { Server } = require('socket.io');
+const { initDb } = require('./db');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, {
-  cors: { origin: '*' }
-});
-
+const io = new Server(server, { cors: { origin: '*' } });
 const PORT = process.env.PORT || 3001;
 
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
-
-// Make io available to routes
 app.set('io', io);
 
 app.get('/health', (req, res) => {
@@ -31,13 +27,15 @@ io.on('connection', (socket) => {
   console.log('🔌 Client connected:', socket.id);
   socket.on('join_live', (liveId) => {
     socket.join(liveId);
-    console.log(`👥 ${socket.id} joined live: ${liveId}`);
   });
-  socket.on('disconnect', () => {
-    console.log('🔌 Client disconnected:', socket.id);
-  });
+  socket.on('disconnect', () => {});
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`✅ Angaza API + Socket.IO running on http://0.0.0.0:${PORT}`);
+initDb().then(() => {
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`✅ Angaza API + Socket.IO running on http://0.0.0.0:${PORT}`);
+  });
+}).catch((err) => {
+  console.error('❌ DB init failed:', err);
+  process.exit(1);
 });
