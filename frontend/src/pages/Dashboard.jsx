@@ -5,8 +5,8 @@ import LivePlayer from '../components/LivePlayer';
 import AICoHost from '../components/AICoHost';
 import ChatTranslation from '../components/ChatTranslation';
 import PhaseC from '../components/PhaseC';
-import PhaseC from '../components/PhaseC';
-import PhaseC from '../components/PhaseC';
+import HostLive from '../components/HostLive';
+import ViewerLive from '../components/ViewerLive';
 
 const SELLER_ID = 'seller-demo-001';
 const PRODUCT_ID = 'product-demo-001';
@@ -39,26 +39,19 @@ export default function Dashboard() {
     if (c.status === 'fulfilled') setChapters(c.value.chapters || []);
     if (lp.status === 'fulfilled') setLiveproofs(lp.value.evidence || []);
     if (s.status === 'fulfilled') setStock(s.value);
-    const failed = results.find((x) => x.status === 'rejected');
-    if (failed) setError(failed.reason?.message || 'Some API calls failed');
   };
 
   useEffect(() => {
     loadAll();
     socket.emit('join_live', LIVE_ID);
-
     socket.on('ask_to_see:new', (row) => setRequests((prev) => [row, ...prev.filter((x) => x.id !== row.id)]));
     socket.on('ask_to_see:voted', (row) => setRequests((prev) => prev.map((x) => (x.id === row.id ? row : x))));
     socket.on('inventory:updated', (row) => { if (row.id === PRODUCT_ID) setStock(row); });
     socket.on('liveproof:requested', (row) => { if (row.product_id === PRODUCT_ID) setLiveproofs((prev) => [row, ...prev.filter((x) => x.id !== row.id)]); });
     socket.on('liveproof:verified', (row) => { if (row.product_id === PRODUCT_ID) setLiveproofs((prev) => prev.map((x) => (x.id === row.id ? row : x))); });
-
     return () => {
-      socket.off('ask_to_see:new');
-      socket.off('ask_to_see:voted');
-      socket.off('inventory:updated');
-      socket.off('liveproof:requested');
-      socket.off('liveproof:verified');
+      socket.off('ask_to_see:new'); socket.off('ask_to_see:voted');
+      socket.off('inventory:updated'); socket.off('liveproof:requested'); socket.off('liveproof:verified');
     };
   }, []);
 
@@ -69,86 +62,47 @@ export default function Dashboard() {
   };
   const voteAsk = async (id) => { await api.askToSee.vote(id); };
   const updateStock = async (status) => { await api.inventory.update(PRODUCT_ID, { stock_status: status }); };
-  const addChapter = async () => {
-    await api.replay.addChapter({
-      live_id: LIVE_ID, product_id: PRODUCT_ID, title: 'Bidhaa Mpya',
-      start_seconds: Math.floor(Math.random() * 100),
-      end_seconds: Math.floor(Math.random() * 200) + 100, price_at_time: 450000,
-    });
-    loadAll();
-  };
 
   return (
     <div style={{ padding: 20, fontFamily: 'system-ui', maxWidth: 900, margin: '0 auto' }}>
-      <h1>ANGAZA — Phase B Dashboard</h1>
+      <h1>ANGAZA — Phase A/B/C Dashboard</h1>
       {error && <p style={{ color: 'red' }}>❌ Error: {error}</p>}
       {stock && <LivePlayer product={stock} trust={trust} />}
       {stock && <AICoHost product={stock} />}
       <ChatTranslation />
       <PhaseC />
-      <PhaseC />
-      <PhaseC />
+      <HostLive liveId={LIVE_ID} />
+      <ViewerLive liveId={LIVE_ID} />
 
       {health && (
         <div style={{ background: '#e8f5e9', padding: 10, borderRadius: 8, marginTop: 20 }}>
           ✅ Backend: {health.service} — Phase {health.phase}
         </div>
       )}
-
       {trust && (
         <section style={{ marginTop: 20, padding: 15, border: '1px solid #ccc', borderRadius: 8 }}>
           <h2>Trust Score</h2>
           <p><strong>{trust.name}</strong> — Alama: <strong>{trust.trust_score}/100</strong></p>
-          <pre style={{ background: '#f5f5f5', padding: 10, borderRadius: 4 }}>{JSON.stringify(trust.breakdown, null, 2)}</pre>
         </section>
       )}
-
       {stock && (
         <section style={{ marginTop: 20, padding: 15, border: '1px solid #ccc', borderRadius: 8 }}>
           <h2>Inventory Truth</h2>
           <p><strong>{stock.name}</strong> — Hali: <strong>{stock.stock_status}</strong></p>
-          <p>Ilithibitishwa: {stock.stock_verified_at}</p>
           <button onClick={() => updateStock('available')} style={{ marginRight: 5 }}>Available</button>
           <button onClick={() => updateStock('low')} style={{ marginRight: 5 }}>Low</button>
           <button onClick={() => updateStock('out')} style={{ marginRight: 5 }}>Out</button>
-          <button onClick={() => updateStock('unverified')}>Unverified</button>
         </section>
       )}
-
       <section style={{ marginTop: 20, padding: 15, border: '1px solid #ccc', borderRadius: 8 }}>
         <h2>Ask-to-See (Live: {LIVE_ID})</h2>
         <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
           <input value={newRequest} onChange={(e) => setNewRequest(e.target.value)} placeholder="Onyesha bei / Geuza bidhaa..." style={{ flex: 1, padding: 8 }} />
           <button onClick={submitAsk} style={{ padding: '8px 16px' }}>Tuma</button>
         </div>
-        {requests.length === 0 && <p>Hakuna maombi bado.</p>}
         <ul>
           {requests.map((r) => (
-            <li key={r.id} style={{ marginBottom: 8 }}>
-              <strong>{r.request_text}</strong> — {r.votes} votes
-              <button onClick={() => voteAsk(r.id)} style={{ marginLeft: 10 }}>+1</button>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section style={{ marginTop: 20, padding: 15, border: '1px solid #ccc', borderRadius: 8 }}>
-        <h2>Live Replay 2.0</h2>
-        <button onClick={addChapter} style={{ marginBottom: 10 }}>+ Ongeza Chapter</button>
-        {chapters.length === 0 && <p>Hakuna chapters bado.</p>}
-        <ul>
-          {chapters.map((c) => (
-            <li key={c.id}><strong>{c.title}</strong> — {c.start_seconds}s hadi {c.end_seconds}s (TSh {c.price_at_time})</li>
-          ))}
-        </ul>
-      </section>
-
-      <section style={{ marginTop: 20, padding: 15, border: '1px solid #ccc', borderRadius: 8 }}>
-        <h2>LiveProof — Ushahidi wa Bidhaa</h2>
-        {liveproofs.length === 0 && <p>Hakuna ushahidi bado.</p>}
-        <ul>
-          {liveproofs.map((lp) => (
-            <li key={lp.id}><strong>{lp.evidence_type}</strong> — {lp.verified ? '✅ Verified' : '⏳ Pending'} ({lp.timestamp})</li>
+            <li key={r.id}><strong>{r.request_text}</strong> — {r.votes} votes <button onClick={() => voteAsk(r.id)}>+1</button></li>
           ))}
         </ul>
       </section>
