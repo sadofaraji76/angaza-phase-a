@@ -5,6 +5,7 @@ import LivePlayer from '../components/LivePlayer';
 import AICoHost from '../components/AICoHost';
 import ChatTranslation from '../components/ChatTranslation';
 import PhaseC from '../components/PhaseC';
+import PhaseCExtra from '../components/PhaseCExtra';
 import HostLive from '../components/HostLive';
 import ViewerLive from '../components/ViewerLive';
 
@@ -71,6 +72,7 @@ export default function Dashboard() {
       {stock && <AICoHost product={stock} />}
       <ChatTranslation />
       <PhaseC />
+      <PhaseCExtra />
       <HostLive liveId={LIVE_ID} />
       <ViewerLive liveId={LIVE_ID} />
 
