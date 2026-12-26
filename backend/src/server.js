@@ -24,6 +24,7 @@ app.use('/api/inventory', require('./routes/inventory'));
 app.use('/api/trust', require('./routes/trust'));
 app.use('/api/ai', require('./routes/ai'));
 app.use('/api/phase-c', require('./routes/phaseC'));
+app.use('/api/phase-c', require('./routes/phaseC'));
 
 // WebRTC Signaling Events
 io.on('connection', (socket) => {

@@ -90,3 +90,116 @@ router.post('/co-seller/:id/sale', (req, res) => {
 });
 
 module.exports = router;
+
+// ============================================
+// 4. SMART DISCOVERY
+// ============================================
+// AI inapendekeza bidhaa/live kulingana na nia ya mteja
+router.post('/discovery/recommend', (req, res) => {
+  const { query, budget_max, preferred_categories = [], language = 'sw' } = req.body;
+  if (!query && !preferred_categories.length) {
+    return res.status(400).json({ error: 'query or preferred_categories required' });
+  }
+
+  // Pata bidhaa zote kutoka database
+  const allProducts = query('SELECT * FROM products WHERE stock_status != ?', ['out']);
+
+  // Scoring rahisi (kama AI haipo): tafuta maneno kwenye jina/maelezo
+  const q = (query || '').toLowerCase();
+  let scored = allProducts.map((p) => {
+    let score = 0;
+    const name = (p.name || '').toLowerCase();
+    const desc = (p.description || '').toLowerCase();
+
+    if (q && (name.includes(q) || desc.includes(q))) score += 50;
+    if (budget_max && p.price <= budget_max) score += 20;
+    if (budget_max && p.price > budget_max) score -= 10;
+    if (preferred_categories.includes(p.category)) score += 15;
+    if (p.stock_status === 'available') score += 5;
+    return { product: p, score };
+  });
+
+  scored = scored.filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 5);
+
+  // Kama hakuna match, rudisha bidhaa za available kwa bei nafuu
+  if (scored.length === 0) {
+    scored = allProducts
+      .filter((p) => p.stock_status === 'available')
+      .sort((a, b) => a.price - b.price)
+      .slice(0, 3)
+      .map((p) => ({ product: p, score: 1 }));
+  }
+
+  res.json({
+    query,
+    budget_max: budget_max || null,
+    language,
+    recommendations: scored.map((x) => ({
+      id: x.product.id,
+      name: x.product.name,
+      price: x.product.price,
+      currency: x.product.currency,
+      stock_status: x.product.stock_status,
+      seller_id: x.product.seller_id,
+      match_score: x.score,
+    })),
+    source: 'smart_discovery_fallback',
+  });
+});
+
+// ============================================
+// 5. VIRTUAL WALK-IN
+// ============================================
+// Mteja anaomba kuonyeshwa bidhaa dukani (live appointment)
+router.post('/walkin/request', (req, res) => {
+  const { seller_id, product_id, customer_name, message, preferred_time } = req.body;
+  if (!seller_id || !message) {
+    return res.status(400).json({ error: 'seller_id and message required' });
+  }
+
+  // Unda chumba cha walk-in (kama global room)
+  const id = uuidv4();
+  const walkInData = {
+    id,
+    seller_id,
+    product_id: product_id || null,
+    customer_name: customer_name || 'Mteja',
+    message,
+    preferred_time: preferred_time || new Date().toISOString(),
+    status: 'pending',
+    created_at: new Date().toISOString(),
+  };
+
+  run('INSERT INTO global_rooms (id, live_id, title, host_seller_id, participants) VALUES (?, ?, ?, ?, ?)',
+    [id, 'walkin-' + id, 'Virtual Walk-In: ' + message.slice(0, 40), seller_id, JSON.stringify([walkInData])]);
+
+  // Tuma event kwa seller (kama yuko live au kwenye socket)
+  req.app.get('io').emit('walkin:requested', walkInData);
+
+  res.json({ id, status: 'pending', message: 'Ombi lako limefikia muuzaji. Atakujibu hivi karibuni.' });
+});
+
+// Seller anajibu walk-in (kukubali/kukataa)
+router.patch('/walkin/:id/respond', (req, res) => {
+  const { status } = req.body;
+  if (!['accepted', 'declined'].includes(status)) {
+    return res.status(400).json({ error: 'status must be accepted or declined' });
+  }
+  // Sasisha participants kwenye global_rooms (kwa urahisi)
+  const rows = query('SELECT participants FROM global_rooms WHERE id = ?', [req.params.id]);
+  if (!rows[0]) return res.status(404).json({ error: 'Walk-in request not found' });
+  let participants = [];
+  try { participants = JSON.parse(rows[0].participants || '[]'); } catch {}
+  if (participants[0]) participants[0].status = status;
+  run('UPDATE global_rooms SET participants = ? WHERE id = ?', [JSON.stringify(participants), req.params.id]);
+  req.app.get('io').emit('walkin:responded', { id: req.params.id, status });
+  res.json({ id: req.params.id, status });
+});
+
+// ============================================
+// 6. GLOBAL ROOMS LIST (Kwa ajili ya mteja kuchagua)
+// ============================================
+router.get('/global-rooms', (req, res) => {
+  const rows = query('SELECT * FROM global_rooms ORDER BY created_at DESC LIMIT 20');
+  res.json({ rooms: rows });
+});
