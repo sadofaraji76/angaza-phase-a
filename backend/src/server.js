@@ -25,9 +25,68 @@ app.use('/api/trust', require('./routes/trust'));
 app.use('/api/ai', require('./routes/ai'));
 app.use('/api/phase-c', require('./routes/phaseC'));
 
+// WebRTC Signaling Events
 io.on('connection', (socket) => {
+  console.log('🔌 Client connected:', socket.id);
+
+  // Muuzaji anaanza live (host)
+  socket.on('live:start', ({ liveId }) => {
+    socket.join(liveId);
+    socket.data.liveId = liveId;
+    socket.data.isHost = true;
+    console.log(`📺 Host started live: ${liveId}`);
+    io.to(liveId).emit('live:started', { liveId, hostId: socket.id });
+  });
+
+  // Mteja anajiunga (viewer)
+  socket.on('live:join', ({ liveId }) => {
+    socket.join(liveId);
+    socket.data.liveId = liveId;
+    socket.data.isHost = false;
+    console.log(`👤 Viewer joined: ${liveId} (${socket.id})`);
+    // Mwambie host kuwa kuna viewer mpya
+    socket.to(liveId).emit('viewer:joined', { viewerId: socket.id });
+    io.to(liveId).emit('live:viewerCount', { count: io.sockets.adapter.rooms.get(liveId)?.size || 0 });
+  });
+
+  // WebRTC Signaling: Offer (host -> viewer)
+  socket.on('webrtc:offer', ({ liveId, offer, to }) => {
+    if (to) {
+      io.to(to).emit('webrtc:offer', { offer, from: socket.id });
+    } else {
+      socket.to(liveId).emit('webrtc:offer', { offer, from: socket.id });
+    }
+  });
+
+  // WebRTC Signaling: Answer (viewer -> host)
+  socket.on('webrtc:answer', ({ answer, to }) => {
+    io.to(to).emit('webrtc:answer', { answer, from: socket.id });
+  });
+
+  // WebRTC Signaling: ICE Candidate
+  socket.on('webrtc:ice', ({ candidate, to }) => {
+    io.to(to).emit('webrtc:ice', { candidate, from: socket.id });
+  });
+
+  // Live imekwisha
+  socket.on('live:end', ({ liveId }) => {
+    io.to(liveId).emit('live:ended', { liveId });
+    console.log(`⏹ Host ended live: ${liveId}`);
+  });
+
+  // Ask-to-See (tayari ipo kwenye routes, lakini hapa ni kwa ajili ya live room)
   socket.on('join_live', (liveId) => socket.join(liveId));
-  socket.on('disconnect', () => {});
+
+  socket.on('disconnect', () => {
+    const liveId = socket.data.liveId;
+    if (liveId) {
+      socket.to(liveId).emit('viewer:left', { viewerId: socket.id });
+      if (socket.data.isHost) {
+        io.to(liveId).emit('live:ended', { liveId });
+      }
+    }
+    console.log('🔌 Client disconnected:', socket.id);
+  });
 });
 
 function seedIfEmpty() {
@@ -47,7 +106,7 @@ function seedIfEmpty() {
 initDb().then(() => {
   seedIfEmpty();
   server.listen(PORT, '0.0.0.0', () => {
-    console.log(`✅ Angaza API + Socket.IO running on http://0.0.0.0:${PORT}`);
+    console.log(`✅ Angaza API + Socket.IO + WebRTC signaling running on http://0.0.0.0:${PORT}`);
   });
 }).catch((err) => {
   console.error('❌ DB init failed:', err);
