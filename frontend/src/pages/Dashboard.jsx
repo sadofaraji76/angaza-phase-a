@@ -6,6 +6,7 @@ import AICoHost from '../components/AICoHost';
 import ChatTranslation from '../components/ChatTranslation';
 import PhaseC from '../components/PhaseC';
 import PhaseCExtra from '../components/PhaseCExtra';
+import BrandHeader from '../components/BrandHeader';
 import HostLive from '../components/HostLive';
 import ViewerLive from '../components/ViewerLive';
 
@@ -65,7 +66,9 @@ export default function Dashboard() {
   const updateStock = async (status) => { await api.inventory.update(PRODUCT_ID, { stock_status: status }); };
 
   return (
-    <div style={{ padding: 20, fontFamily: 'system-ui', maxWidth: 900, margin: '0 auto' }}>
+    <>
+      <BrandHeader />
+      <div style={{ padding: 20, fontFamily: 'system-ui', maxWidth: 900, margin: '0 auto' }}>
       <h1>ANGAZA — Phase A/B/C Dashboard</h1>
       {error && <p style={{ color: 'red' }}>❌ Error: {error}</p>}
       {stock && <LivePlayer product={stock} trust={trust} />}
@@ -108,6 +111,7 @@ export default function Dashboard() {
           ))}
         </ul>
       </section>
-    </div>
+      </div>
+    </>
   );
 }
